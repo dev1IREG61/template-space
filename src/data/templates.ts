@@ -10,7 +10,14 @@ export const templates: Template[] = [
     category: 'Business',
     price: 49,
     rating: 4.5,
-    totalRatings: 128
+    totalRatings: 128,
+    features: ['Responsive Design', 'Contact Forms', 'Team Profiles', 'Service Showcase'],
+    previewUrl: 'https://preview-business.yourdomain.com',
+    documentation: {
+      gettingStarted: 'This professional business template is perfect for corporate websites. It includes sections for services, team members, testimonials, and contact information.',
+      installation: '1. Download the template files\n2. Extract to your project directory\n3. Run `npm install` to install dependencies\n4. Configure your business details in config.js\n5. Run `npm start` to launch',
+      customization: 'Customize colors in tailwind.config.js, update logo in /assets/logo.png, modify content in /data/content.json, and adjust layout in components.'
+    }
   },
   {
     id: 'portfolio-1',
@@ -21,7 +28,14 @@ export const templates: Template[] = [
     category: 'Portfolio',
     price: 39,
     rating: 4.8,
-    totalRatings: 256
+    totalRatings: 256,
+    features: ['Project Gallery', 'Lightbox View', 'About Section', 'Contact Form'],
+    previewUrl: 'https://preview-portfolio.yourdomain.com',
+    documentation: {
+      gettingStarted: 'Showcase your creative work with this stunning portfolio template. Features include project galleries, case studies, and an about section.',
+      installation: '1. Clone or download the template\n2. Install dependencies with `npm install`\n3. Add your projects to /data/projects.json\n4. Update your bio in /data/about.json\n5. Deploy with `npm run build`',
+      customization: 'Edit theme colors in styles/theme.css, replace project images in /public/projects/, update social links in config.js, and modify grid layout in components/Gallery.tsx.'
+    }
   },
   {
     id: 'ecommerce-1',
@@ -32,7 +46,14 @@ export const templates: Template[] = [
     category: 'E-commerce',
     price: 79,
     rating: 4.7,
-    totalRatings: 189
+    totalRatings: 189,
+    features: ['Shopping Cart', 'Product Filters', 'Payment Integration', 'Order Management'],
+    previewUrl: 'https://preview-shop.yourdomain.com',
+    documentation: {
+      gettingStarted: 'Modern e-commerce template with shopping cart, product management, and payment integration. Perfect for online stores of any size.',
+      installation: '1. Download and extract files\n2. Run `npm install`\n3. Configure payment gateway in .env file\n4. Add products to /data/products.json\n5. Start with `npm run dev`',
+      customization: 'Set up Stripe/PayPal keys in .env, customize product categories in config.js, modify cart behavior in store/cart.ts, and style with Tailwind classes.'
+    }
   },
   {
     id: 'blog-1',
@@ -43,7 +64,14 @@ export const templates: Template[] = [
     category: 'Blog',
     price: 29,
     rating: 4.3,
-    totalRatings: 94
+    totalRatings: 94,
+    features: ['Article Management', 'Categories & Tags', 'Search Function', 'RSS Feed'],
+    previewUrl: 'https://preview-blog.yourdomain.com',
+    documentation: {
+      gettingStarted: 'Minimalist blog template with clean typography and excellent reading experience. Supports markdown articles and categories.',
+      installation: '1. Download template\n2. Install with `npm install`\n3. Create articles in /content/posts/ as .md files\n4. Configure site info in config.json\n5. Build with `npm run build`',
+      customization: 'Adjust typography in styles/typography.css, modify article layout in components/Article.tsx, add custom categories in config.json, and change color scheme in theme.css.'
+    }
   },
   {
     id: 'restaurant-1',
@@ -54,7 +82,14 @@ export const templates: Template[] = [
     category: 'Restaurant',
     price: 59,
     rating: 4.6,
-    totalRatings: 142
+    totalRatings: 142,
+    features: ['Menu Display', 'Online Reservations', 'Location Map', 'Gallery'],
+    previewUrl: 'https://preview-restaurant.yourdomain.com',
+    documentation: {
+      gettingStarted: 'Restaurant template with menu display, online reservations, and location information. Perfect for cafes, restaurants, and food businesses.',
+      installation: '1. Extract template files\n2. Run `npm install`\n3. Add menu items to /data/menu.json\n4. Configure reservation system in .env\n5. Launch with `npm start`',
+      customization: 'Update menu items in /data/menu.json, add food images to /public/menu/, configure Google Maps API key in .env, and customize colors in tailwind.config.js.'
+    }
   },
   {
     id: 'agency-1',
@@ -65,6 +100,13 @@ export const templates: Template[] = [
     category: 'Agency',
     price: 69,
     rating: 4.9,
-    totalRatings: 312
+    totalRatings: 312,
+    features: ['Case Studies', 'Team Profiles', 'Service Pages', 'Client Testimonials'],
+    previewUrl: 'https://preview-agency.yourdomain.com',
+    documentation: {
+      gettingStarted: 'Bold agency template designed for creative agencies and studios. Includes case studies, team profiles, and service showcases.',
+      installation: '1. Download and unzip\n2. Install dependencies: `npm install`\n3. Add case studies to /data/projects.json\n4. Update team info in /data/team.json\n5. Start dev server: `npm run dev`',
+      customization: 'Modify brand colors in styles/variables.css, add team photos to /public/team/, update services in /data/services.json, and customize animations in components.'
+    }
   }
 ];

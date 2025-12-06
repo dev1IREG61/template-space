@@ -48,9 +48,10 @@ export default function CartPage() {
 
   const checkout = (item?: CartItem) => {
     if (item) {
-      navigate('/auth', { state: { template: item.template } });
+      navigate('/subdomain', { state: { template: item.template } });
     } else if (cart.length > 0) {
-      navigate('/auth', { state: { cart } });
+      // For multiple items, deploy first one
+      navigate('/subdomain', { state: { template: cart[0].template } });
     }
   };
 

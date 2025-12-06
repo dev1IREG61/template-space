@@ -1,4 +1,4 @@
-import { X, Monitor, Tablet, Smartphone } from "lucide-react";
+import { X, Eye } from "lucide-react";
 import { useState } from "react";
 import type { Template } from "../types";
 
@@ -30,41 +30,7 @@ export default function PreviewModal({ template, onClose, onSelect }: Props) {
             <p className="text-sm text-gray-600">{template.description}</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex gap-1 bg-blue-500 rounded-lg p-1">
-              <button
-                onClick={() => setDeviceView("desktop")}
-                className={`p-2 rounded ${
-                  deviceView === "desktop"
-                    ? "bg-white shadow"
-                    : "hover:bg-gray-200"
-                }`}
-                title="Desktop view"
-              >
-                <Monitor size={18} />
-              </button>
-              <button
-                onClick={() => setDeviceView("tablet")}
-                className={`p-2 rounded ${
-                  deviceView === "tablet"
-                    ? "bg-white shadow"
-                    : "hover:bg-gray-200"
-                }`}
-                title="Tablet view"
-              >
-                <Tablet size={18} />
-              </button>
-              <button
-                onClick={() => setDeviceView("mobile")}
-                className={`p-2 rounded ${
-                  deviceView === "mobile"
-                    ? "bg-white shadow"
-                    : "hover:bg-gray-200"
-                }`}
-                title="Mobile view"
-              >
-                <Smartphone size={18} />
-              </button>
-            </div>
+
             <button
               onClick={onClose}
               className="p-2 hover:bg-gray-100 rounded-lg"
@@ -75,13 +41,25 @@ export default function PreviewModal({ template, onClose, onSelect }: Props) {
         </div>
         <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center">
           <div
-            className={`${deviceSizes[deviceView]} h-full bg-white transition-all duration-300`}
+            className={`${deviceSizes[deviceView]} h-full bg-gray-50 transition-all duration-300 flex items-center justify-center`}
           >
-            <iframe
-              src={template.demoUrl}
-              className="w-full h-full border-0"
-              title={`Preview of ${template.name}`}
-            />
+            <div className="text-center p-8">
+              <div className="mb-6">
+                <img src={template.thumbnail} alt={template.name} className="w-64 h-64 object-cover rounded-lg shadow-lg mx-auto mb-4" />
+              </div>
+              <p className="text-gray-600 mb-6">Click below to open live preview in new tab</p>
+              {template.previewUrl && (
+                <a
+                  href={template.previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-medium"
+                >
+                  <Eye size={20} />
+                  Open Live Preview
+                </a>
+              )}
+            </div>
           </div>
         </div>
         <div className="p-4 border-t flex gap-3">

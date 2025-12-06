@@ -1,53 +1,90 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CheckCircle, Loader, ExternalLink } from 'lucide-react';
-import type { User, Template } from '../types';
-import { api } from '../services/api';
+import { CheckCircle, Loader, ExternalLink, AlertCircle, Check } from 'lucide-react';
+import type { Template } from '../types';
 
 export default function DeploymentPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, template } = location.state as { user: User; template: Template };
-  const [status, setStatus] = useState<'deploying' | 'success' | 'failed'>('deploying');
-  const [deploymentData, setDeploymentData] = useState<User | null>(null);
+  const { deploymentData, template } = location.state as { deploymentData: any; template: Template };
+  const [status, setStatus] = useState<'deploying' | 'live' | 'failed'>('deploying');
+  const [currentStage, setCurrentStage] = useState('Initializing deployment...');
+  const [completedStages, setCompletedStages] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!user || !template) {
+    if (!deploymentData || !template) {
       navigate('/');
       return;
     }
 
-    const deploy = async () => {
-      try {
-        await api.deployToVercel(user.id, template.id);
-        
-        // Simulate deployment process
-        setTimeout(() => {
-          const mockData: User = {
-            ...user,
-            wagtailUrl: `https://cms-${user.id}.example.com`,
-            wagtailUsername: user.email,
-            wagtailPassword: 'temp-' + Math.random().toString(36).slice(2),
-            vercelUrl: `https://${template.id}-${user.id}.vercel.app`
-          };
-          setDeploymentData(mockData);
-          setStatus('success');
-        }, 3000);
-      } catch (err) {
-        setStatus('failed');
-      }
-    };
+    if (deploymentData.status === 'active') {
+      setStatus('live');
+    } else if (deploymentData.status === 'failed') {
+      setStatus('failed');
+    } else {
+      const stages = [
+        { text: 'Creating subdomain DNS record', duration: 1500 },
+        { text: 'Configuring Apache web server', duration: 2000 },
+        { text: 'Waiting for DNS propagation', duration: 2500 },
+        { text: 'Installing SSL certificate', duration: 2000 },
+        { text: 'Creating Wagtail CMS site', duration: 1500 },
+        { text: 'Finalizing deployment', duration: 1000 }
+      ];
 
-    deploy();
-  }, [user, template, navigate]);
+      let currentIndex = 0;
+      const runStage = () => {
+        if (currentIndex < stages.length) {
+          setCurrentStage(stages[currentIndex].text);
+          setCompletedStages(prev => [...prev, stages[currentIndex].text]);
+          currentIndex++;
+          setTimeout(runStage, stages[currentIndex - 1].duration);
+        } else {
+          setStatus(deploymentData.status === 'active' ? 'live' : 'failed');
+        }
+      };
+      runStage();
+    }
+  }, [deploymentData, template, navigate]);
 
   if (status === 'deploying') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="text-center max-w-lg w-full">
           <Loader className="animate-spin mx-auto mb-4 text-blue-600" size={48} />
           <h2 className="text-2xl font-bold mb-2">Deploying Your Website</h2>
-          <p className="text-gray-600">Setting up Wagtail CMS and deploying to Vercel...</p>
+          <p className="text-blue-600 font-semibold mb-6">{currentStage}</p>
+          <div className="bg-white rounded-lg p-6 shadow-md">
+            <div className="space-y-3 text-left">
+              {[
+                'Creating subdomain DNS record',
+                'Configuring Apache web server',
+                'Waiting for DNS propagation',
+                'Installing SSL certificate',
+                'Creating Wagtail CMS site',
+                'Finalizing deployment'
+              ].map((stage, i) => {
+                const isCompleted = completedStages.includes(stage);
+                const isCurrent = currentStage === stage;
+                return (
+                  <div key={i} className="flex items-center gap-3">
+                    {isCompleted ? (
+                      <CheckCircle className="text-green-600 flex-shrink-0" size={20} />
+                    ) : isCurrent ? (
+                      <Loader className="animate-spin text-blue-600 flex-shrink-0" size={20} />
+                    ) : (
+                      <div className="w-5 h-5 border-2 border-gray-300 rounded-full flex-shrink-0" />
+                    )}
+                    <span className={`text-sm ${isCompleted ? 'text-gray-700' : isCurrent ? 'text-blue-600 font-semibold' : 'text-gray-400'}`}>
+                      {stage}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 pt-4 border-t text-xs text-gray-500">
+              <p>Domain: <strong>{deploymentData.domain.domain_name}</strong></p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -57,9 +94,9 @@ export default function DeploymentPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="max-w-md bg-white rounded-lg shadow-lg p-8 text-center">
-          <div className="text-red-600 mb-4">❌</div>
+          <AlertCircle className="mx-auto text-red-600 mb-4" size={64} />
           <h2 className="text-2xl font-bold mb-2">Deployment Failed</h2>
-          <p className="text-gray-600 mb-6">Something went wrong. Please try again.</p>
+          <p className="text-gray-600 mb-6">Something went wrong during deployment. Please try again.</p>
           <button
             onClick={() => navigate('/')}
             className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
@@ -85,30 +122,33 @@ export default function DeploymentPage() {
             <div className="border rounded-lg p-6">
               <h3 className="font-semibold mb-4 text-lg">🌐 Your Website</h3>
               <a
-                href={deploymentData?.vercelUrl}
+                href={deploymentData.frontend_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-blue-600 hover:underline"
+                className="flex items-center gap-2 text-blue-600 hover:underline break-all"
               >
-                {deploymentData?.vercelUrl}
-                <ExternalLink size={16} />
+                {deploymentData.frontend_url}
+                <ExternalLink size={16} className="flex-shrink-0" />
               </a>
+              <p className="text-sm text-gray-600 mt-2">
+                Domain: <strong>{deploymentData.domain.domain_name}</strong>
+              </p>
             </div>
 
             <div className="border rounded-lg p-6 bg-blue-50">
-              <h3 className="font-semibold mb-4 text-lg">🔐 Wagtail CMS Credentials</h3>
+              <h3 className="font-semibold mb-4 text-lg">🔐 CMS Access</h3>
               <div className="space-y-3">
                 <div>
                   <label className="text-sm text-gray-600">CMS URL</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={deploymentData?.wagtailUrl}
+                      value={deploymentData.cms_url}
                       readOnly
-                      className="flex-1 px-3 py-2 bg-white border rounded"
+                      className="flex-1 px-3 py-2 bg-white border rounded text-sm"
                     />
                     <a
-                      href={deploymentData?.wagtailUrl}
+                      href={deploymentData.cms_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -117,82 +157,42 @@ export default function DeploymentPage() {
                     </a>
                   </div>
                 </div>
-                <div>
-                  <label className="text-sm text-gray-600">Username</label>
-                  <input
-                    type="text"
-                    value={deploymentData?.wagtailUsername}
-                    readOnly
-                    className="w-full px-3 py-2 bg-white border rounded"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">Password</label>
-                  <input
-                    type="text"
-                    value={deploymentData?.wagtailPassword}
-                    readOnly
-                    className="w-full px-3 py-2 bg-white border rounded"
-                  />
-                </div>
                 <p className="text-sm text-gray-600">
-                  ⚠️ Save these credentials securely. You'll need them to manage your website content.
+                  ⚠️ Use your admin credentials to manage your website content.
                 </p>
+              </div>
+            </div>
+
+            <div className="border rounded-lg p-6">
+              <h3 className="font-semibold mb-3 text-lg">📊 Deployment Details</h3>
+              <div className="space-y-2 text-sm">
+                <p className="text-gray-700">Status: <span className="text-green-600 font-semibold">{deploymentData.status}</span></p>
+                <p className="text-gray-700">Template: <strong>{deploymentData.domain.template.name}</strong></p>
+                <p className="text-gray-700">DNS Verified: <span className="text-green-600">{deploymentData.domain.dns_verified ? '✓' : '⏳'}</span></p>
+                <p className="text-gray-700">A Record: {deploymentData.domain.a_record_ip}</p>
+                <p className="text-gray-700">Domain Type: <strong>{deploymentData.domain.domain_type}</strong></p>
               </div>
             </div>
 
             <div className="border rounded-lg p-6">
               <h3 className="font-semibold mb-3 text-lg">🎯 Next Steps</h3>
               <ul className="space-y-2 text-gray-700">
-                <li>✓ Login to Wagtail CMS to customize your content</li>
-                <li>✓ Your site is deployed on Vercel with free hosting</li>
-                <li>✓ Want a custom domain? Click below to set it up</li>
+                <li>✓ Your site is live and accessible</li>
+                <li>✓ Login to CMS to customize your content</li>
+                <li>✓ SSL certificate will be configured automatically</li>
+                <li>✓ Check your dashboard for deployment status</li>
               </ul>
             </div>
 
             <div className="flex gap-3">
               <button
-                onClick={() => {
-                  const existingPurchases = JSON.parse(localStorage.getItem('purchases') || '[]');
-                  const purchase = {
-                    id: `${deploymentData?.id}_${template.id}`,
-                    templateId: template.id,
-                    template: template,
-                    purchasedAt: new Date().toISOString(),
-                    wagtailUrl: deploymentData?.wagtailUrl,
-                    vercelUrl: deploymentData?.vercelUrl
-                  };
-                  const isDuplicate = existingPurchases.some((p: any) => p.id === purchase.id);
-                  if (!isDuplicate) {
-                    existingPurchases.push(purchase);
-                    localStorage.setItem('purchases', JSON.stringify(existingPurchases));
-                  }
-                  localStorage.setItem('currentUser', JSON.stringify({ id: deploymentData?.id, email: deploymentData?.email }));
-                  navigate('/domain', { state: { user: deploymentData } });
-                }}
+                onClick={() => window.open(deploymentData.frontend_url, '_blank')}
                 className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors"
               >
-                Setup Custom Domain
+                Visit Website
               </button>
               <button
-                onClick={() => {
-                  const existingPurchases = JSON.parse(localStorage.getItem('purchases') || '[]');
-                  const purchase = {
-                    id: `${deploymentData?.id}_${template.id}`,
-                    templateId: template.id,
-                    template: template,
-                    purchasedAt: new Date().toISOString(),
-                    wagtailUrl: deploymentData?.wagtailUrl,
-                    vercelUrl: deploymentData?.vercelUrl
-                  };
-                  const isDuplicate = existingPurchases.some((p: any) => p.id === purchase.id);
-                  if (!isDuplicate) {
-                    existingPurchases.push(purchase);
-                    localStorage.setItem('purchases', JSON.stringify(existingPurchases));
-                  }
-                  localStorage.setItem('currentUser', JSON.stringify({ id: deploymentData?.id, email: deploymentData?.email }));
-                  navigate('/dashboard');
-                }}
+                onClick={() => navigate('/dashboard')}
                 className="flex-1 bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 transition-colors"
               >
                 Go to Dashboard

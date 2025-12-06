@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Template, CartItem } from '../types';
 import { api } from '../services/api';
@@ -11,11 +11,6 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  if (!template && !cart) {
-    navigate('/');
-    return null;
-  }
 
   const items = cart || (template ? [{ template, addedAt: new Date().toISOString() }] : []);
   const total = items.reduce((sum, item) => sum + item.template.price, 0);

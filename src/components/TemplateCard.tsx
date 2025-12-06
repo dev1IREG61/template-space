@@ -1,7 +1,8 @@
 import type { Template } from '../types';
-import { Eye, ShoppingCart, Heart } from 'lucide-react';
+import { Eye, ShoppingCart, Heart, ArrowRight } from 'lucide-react';
 import StarRating from './StarRating';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   template: Template;
@@ -21,6 +22,7 @@ const highlightText = (text: string, query: string) => {
 };
 
 export default function TemplateCard({ template, onSelect, onPreview, searchQuery }: Props) {
+  const navigate = useNavigate();
   const purchases = JSON.parse(localStorage.getItem('purchases') || '[]');
   const cart = JSON.parse(localStorage.getItem('cart') || '[]');
   const purchased = purchases.some((p: any) => p.templateId === template.id);
@@ -133,6 +135,12 @@ export default function TemplateCard({ template, onSelect, onPreview, searchQuer
             {purchased ? 'View in Dashboard' : 'Use Template'}
           </button>
         </div>
+        <button
+          onClick={() => navigate(`/templates/${template.id}`)}
+          className="w-full mt-2 text-blue-600 hover:text-blue-700 text-sm flex items-center justify-center gap-1 py-1"
+        >
+          Learn More <ArrowRight size={16} />
+        </button>
       </div>
     </div>
   );

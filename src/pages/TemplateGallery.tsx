@@ -2,13 +2,16 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ShoppingCart, LayoutDashboard, Heart } from "lucide-react";
 import type { Template } from "../types";
-import { templates } from "../data/templates";
+import { templates as fallbackTemplates } from "../data/templates";
+import { api } from "../services/api";
 import TemplateCard from "../components/TemplateCard";
 import PreviewModal from "../components/PreviewModal";
 import WelcomeModal from "../components/WelcomeModal";
 import GuidedTour from "../components/GuidedTour";
 
 export default function TemplateGallery() {
+  const [templates, setTemplates] = useState<Template[]>(fallbackTemplates);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,6 +23,7 @@ export default function TemplateGallery() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    loadTemplates();
     updateCartCount();
     updateFavCount();
     window.addEventListener("cartUpdated", updateCartCount);
@@ -35,6 +39,19 @@ export default function TemplateGallery() {
       window.removeEventListener("favoritesUpdated", updateFavCount);
     };
   }, []);
+
+  const loadTemplates = async () => {
+    try {
+      const data = await api.getTemplates();
+      if (data.length > 0) {
+        setTemplates(data);
+      }
+    } catch (error) {
+      console.error('Failed to load templates from API, using fallback:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const updateCartCount = () => {
     const cart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -66,7 +83,7 @@ export default function TemplateGallery() {
 
   const handleSelectTemplate = (template: Template) => {
     setPreviewTemplate(null);
-    navigate("/auth", { state: { template } });
+    navigate("/subdomain", { state: { template } });
   };
 
   const handleWelcomeClose = () => {
@@ -175,17 +192,24 @@ export default function TemplateGallery() {
           </select>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTemplates.map((template) => (
-            <TemplateCard
-              key={template.id}
-              template={template}
-              onSelect={handleSelectTemplate}
-              onPreview={setPreviewTemplate}
-              searchQuery={searchQuery}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center py-12">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <p className="mt-4 text-gray-600">Loading templates...</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredTemplates.map((template) => (
+              <TemplateCard
+                key={template.id}
+                template={template}
+                onSelect={handleSelectTemplate}
+                onPreview={setPreviewTemplate}
+                searchQuery={searchQuery}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <PreviewModal

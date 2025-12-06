@@ -1,5 +1,6 @@
 export interface Template {
   id: string;
+  templateId?: number; // Numeric ID for API calls
   name: string;
   description: string;
   thumbnail: string;
@@ -8,6 +9,14 @@ export interface Template {
   price: number;
   rating: number;
   totalRatings: number;
+  features?: Array<{title: string; items: string[]}>;
+  previewUrl?: string;
+  blogContent?: string;
+  documentation?: {
+    gettingStarted: string;
+    installation: string;
+    customization: string;
+  };
 }
 
 export interface User {
